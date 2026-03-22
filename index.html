@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Задача 10. ЕГЭ ФИПИ — интерактивный тренажёр</title>
+<style>
+  :root {
+    --bg: #fffaf7;
+    --paper: #ffffff;
+    --ink: #212121;
+    --muted: #6b6b6b;
+    --accent: #7c3aed;
+    --accent-2: #f97316;
+    --line: #eadfd7;
+    --ok: #137333;
+    --bad: #c5221f;
+    --soft: #f7efe8;
+    --shadow: 0 10px 30px rgba(60, 20, 20, 0.08);
+    --radius: 24px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(124,58,237,.08), transparent 28%),
+      radial-gradient(circle at top right, rgba(249,115,22,.09), transparent 24%),
+      linear-gradient(180deg, #fff9f5 0%, #fff 100%);
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 18px 60px;
+  }
+  .hero {
+    background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(249,115,22,.92));
+    color: white;
+    border-radius: 28px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto -80px -80px auto;
+    width: 260px;
+    height: 260px;
+    background: rgba(255,255,255,.10);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.08;
+  }
+  .hero p {
+    margin: 8px 0 0;
+    max-width: 760px;
+    font-size: 18px;
+    opacity: .95;
+  }
+  .badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .badge {
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.2);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    backdrop-filter: blur(6px);
+  }
+  .channel-top {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.22);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    backdrop-filter: blur(6px);
+  }
+  .channel-top:hover {
+    background: rgba(255,255,255,.22);
+  }
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 18px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: 22px;
+    padding: 16px;
+    position: sticky;
+    top: 10px;
+    z-index: 10;
+  }
+  .toolbar-left {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  button {
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  .primary { background: var(--accent); color: #fff; }
+  .secondary { background: var(--soft); color: var(--ink); border: 1px solid var(--line); }
+  .danger { background: #fff0ef; color: #b42318; border: 1px solid #ffd3cf; }
+  .score {
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .section {
+    margin-top: 22px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .section-index {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-size: clamp(22px, 2.6vw, 30px);
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .task-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #f2eafe;
+    color: var(--accent);
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .task-text {
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+  .answer-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  input[type="text"] {
+    width: 100%;
+    border: 1px solid #d8ccff;
+    border-radius: 14px;
+    padding: 14px 14px;
+    font-size: 16px;
+    outline: none;
+    background: #fff;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(124,58,237,.12);
+  }
+  .result {
+    margin-top: 10px;
+    min-height: 24px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  .hint {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .footer-cta {
+    margin-top: 32px;
+    background: linear-gradient(135deg, #1f2937, #111827 65%, #312e81);
+    color: #fff;
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+  .footer-cta h2 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); }
+  .footer-cta p { margin: 8px 0; max-width: 760px; }
+  .cta-box {
+    margin-top: 16px;
+    display: inline-block;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.15);
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .cta-box a {
+    color: #fde68a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cta-box a:hover {
+    color: #ffffff;
+  }
+  .mini {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .toolbar { position: static; }
+    .answer-row { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .toolbar, .footer-cta .cta-box, button:not(.print-keep), .result, .hint, .hero p:last-child { display: none !important; }
+    body { background: #fff; }
+    .hero, .card, .toolbar, .footer-cta { box-shadow: none; }
+    .card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .task-text { font-size: 14px; }
+    input[type="text"] { border: 1px solid #bbb; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Задача 10. ЕГЭ ФИПИ</h1>
+    <p>Интерактивный рабочий лист по текстовым задачам: можно решать прямо в браузере, вводить ответы и сразу проверять себя.</p>
+    <div class="badges">
+      <span class="badge">Рабочий лист</span>
+      <span class="badge">Автопроверка ответов</span>
+      <span class="badge">Подходит для Telegram-ссылки</span>
+      <span class="badge">Источник: файл с заданиями</span>
+    </div>
+    <a class="channel-top" href="https://t.me/pickme_math" target="_blank" rel="noopener noreferrer">Телеграм-канал: @pickme_math</a>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="primary" onclick="checkAll()">Проверить все ответы</button>
+      <button class="secondary" onclick="showAnswers()">Показать ответы</button>
+      <button class="secondary print-keep" onclick="window.print()">Сохранить в PDF</button>
+      <button class="danger" onclick="resetAll()">Очистить поля</button>
+    </div>
+    <div class="score" id="scoreBox">Результат: 0 / 25</div>
+  </div>
+<section class="section"><div class="section-head"><div class="section-index">1</div><h2 class="section-title">Смеси</h2></div><div class="grid">
+        <article class="card" data-answer="50">
+          <div class="task-num">1</div>
+          <div class="task-text">Имеется два сплава. Первый сплав содержит 45% меди, второй — 20% меди. Масса первого сплава больше массы второго на 30 кг. Из этих двух сплавов получили третий сплав, содержащий 40% меди. Найдите массу третьего сплава. Ответ дайте в килограммах.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 1">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="30">
+          <div class="task-num">2</div>
+          <div class="task-text">Имеется два сплава. Первый сплав содержит 40% меди, второй — 25% меди. Масса первого сплава больше массы второго на 10 кг. Из этих двух сплавов получили третий сплав, содержащий 35% меди. Найдите массу третьего сплава. Ответ дайте в килограммах.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 2">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="10">
+          <div class="task-num">3</div>
+          <div class="task-text">Имеется два сосуда. Первый содержит 40 кг, а второй — 25 кг растворов кислоты различной концентрации. Если эти растворы смешать, то получится раствор, содержащий 30 % кислоты. Если же смешать равные массы этих растворов, то получится раствор, содержащий 36 % кислоты. Сколько процентов кислоты содержится в первом сосуде?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 3">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        </div></section><section class="section"><div class="section-head"><div class="section-index">2</div><h2 class="section-title">Средняя скорость</h2></div><div class="grid">
+        <article class="card" data-answer="55">
+          <div class="task-num">4</div>
+          <div class="task-text">Первый час автомобиль ехал со скоростью 115 км/ч, следующие три часа — со скоростью 45 км/ч, а затем два часа — со скоростью 40 км/ч. Найдите среднюю скорость автомобиля на протяжении всего пути. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 4">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="90">
+          <div class="task-num">5</div>
+          <div class="task-text">Первые 120 км автомобиль ехал со скоростью 6 0 км/ч, следующие 200 км — со скоростью 100 км/ч, а затем 1 6 0 км — со скоростью 120 км/ч. Найдите среднюю скорость автомобиля на протяжении всего пути. Ответ дайте в км/ч</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 5">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="80">
+          <div class="task-num">6</div>
+          <div class="task-text">Первые 200 км автомобиль ехал со скоростью 60 км/ч, следующие 180 км — со скоростью 90 км/ч, а затем 140 км — со скоростью 120 км/ч. Найдите среднюю скорость автомобиля на протяжении всего пути. Ответ дайте в км/ч</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 6">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        </div></section><section class="section"><div class="section-head"><div class="section-index">3</div><h2 class="section-title">Движение</h2></div><div class="grid">
+        <article class="card" data-answer="8">
+          <div class="task-num">7</div>
+          <div class="task-text">Два велосипедиста одновременно отправились в 80 - километровый пробег. Первый ехал со скоростью, на 2 км/ч большей, чем скорость второго, и прибыл к финишу на 2 часа раньше второго. Найдите скорость велосипедиста, пришедшего к финишу вторым. Ответ дайте в км/ч</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 7">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="3350">
+          <div class="task-num">8</div>
+          <div class="task-text">По двум параллельным железнодорожным путям навстречу друг другу следуют скорый и пассажирский поезда, скорости которых равны соответственно 85 км/ч и 35 км/ч. Длина пассажирского поезда равна 250 метрам. Найдите длину скорого поезда, если время, за которое он прошёл мимо пассажирского, равно 30 секундам. Ответ дайте в метрах.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 8">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="65">
+          <div class="task-num">9</div>
+          <div class="task-text">Расстояние между городами A и B равно 500 км. Из города A в город B выехал первый автомобиль, а через час после этого навстречу ему из города B выехал со скоростью 80 км/ч второй автомобиль. Найдите скорость первого автомобиля, если автомобили встретились на расстоянии 260 км от города A. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 9">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="14">
+          <div class="task-num">10</div>
+          <div class="task-text">Два велосипедиста одновременно отправились в 140-километровый пробег. Первый ехал со скоростью на 4 км/ч большей, чем скорость второго, и прибыл к финишу на 4 часа раньше второго. Найдите скорость велосипедиста, пришедшего к финишу первым. Ответ дайте в км/</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 10">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        </div></section><section class="section"><div class="section-head"><div class="section-index">4</div><h2 class="section-title">Движение по воде</h2></div><div class="grid">
+        <article class="card" data-answer="18">
+          <div class="task-num">11</div>
+          <div class="task-text">Теплоход проходит по течению реки до пункта назначения 80 км и после стоянки возвращается в пункт отправления. Найдите скорость теплохода в неподвижной воде, если скорость течения равна 2 км/ч, стоянка длится 4 часа, а в пункт отправления теплоход возвращается через 13 часов. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 11">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="728">
+          <div class="task-num">12</div>
+          <div class="task-text">Теплоход, скорость которого в неподвижной воде равна 27 км/ч, проходит некоторое расстояние по реке и после стоянки возвращается в исходный пункт. Скорость течения равна 1 км/ч, стоянка длится 5 часов, а в исходный пункт теплоход возвращается через 32 часа после отправления из него. Сколько километров проходит теплоход за весь рейс?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 12">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="1">
+          <div class="task-num">13</div>
+          <div class="task-text">Моторная лодка прошла против течения реки 168 км и вернулась в пункт отправления, затратив на обратный путь на 2 часа меньше. Найдите скорость течения, если скорость лодки в неподвижной воде равна 13 км/ч. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 13">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="4">
+          <div class="task-num">14</div>
+          <div class="task-text">Теплоход проходит по течению реки до пункта назначения 468 км и после стоянки возвращается в пункт отправления. Найдите скорость течения, если скорость теплохода в неподвижной воде равна 22 км/ч, стоянка длится 3 часа, а в пункт отправления теплоход возвращается через 47 часов. Ответ дайте в км/ч</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 14">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="22">
+          <div class="task-num">15</div>
+          <div class="task-text">Пристани A и B расположены на озере, расстояние между ними равно 264 км. Баржа отправилась с постоянной скоростью из A в B. На следующий день после прибытия она отправилась тем же пут ё м обратно со скоростью на 2 км/ч больше прежней, сделав по пути остановку на 1 час. В результате она затратила на обратный путь столько же времени, сколько на путь из A в B. Найдите скорость баржи на пути из A в B. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 15">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="18">
+          <div class="task-num">16</div>
+          <div class="task-text">Катер в 10:00 вышел по течению реки из пункта А в пункт В, расположенный в 35 км от А. Пробыв в пункте В 4 часа, катер отправился назад и вернулся в пункт А в 18:00 того же дня. Определите собственную скорость катера (в км/ч), если известно, что скорость течения реки 3 км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 16">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="16">
+          <div class="task-num">17</div>
+          <div class="task-text">Моторная лодка прошла против течения реки 255 км и вернулась в пункт отправления, затратив на обратный путь на 2 часа меньше. Найдите скорость лодки в неподвижной воде, если скорость течения равна 1 км/ч. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 17">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="12">
+          <div class="task-num">18</div>
+          <div class="task-text">От пристани A к пристани B, расстояние между которыми равно 168 км, отправился с постоянной скоростью первый теплоход, а через 2 часа после этого следом за ним со скоростью, на 2 км/ч большей скорости первого, отправился второй. Найдите скорость первого теплохода, если в пункт B оба теплохода прибыли одновременно. Ответ дайте в км/ч</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 18">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="20">
+          <div class="task-num">19</div>
+          <div class="task-text">Расстояние между пристанями A и B равно 192 км. Из A в B по течению реки отправился плот, а через 3 часа вслед за ним отправилась яхта, которая, прибыв в пункт B, тотчас повернула обратно и возвратилась в A. К этому времени плот проплыл 92 км. Найдите скорость яхты в неподвижной воде, если скорость течения реки равна 4 км/ч. Ответ дайте в км/ч.</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 19">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        </div></section><section class="section"><div class="section-head"><div class="section-index">5</div><h2 class="section-title">Работа</h2></div><div class="grid">
+        <article class="card" data-answer="15">
+          <div class="task-num">20</div>
+          <div class="task-text">Один мастер может выполнить заказ за 40 часов, а другой — за 24 часа. За сколько часов выполнят этот заказ оба мастера, работая вместе?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 20">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="18">
+          <div class="task-num">21</div>
+          <div class="task-text">Заказ на изготовление 198 деталей первый рабочий выполняет на 7 часов быстрее, чем второй. Сколько деталей за час изготавливает первый рабочий, если известно, что он за час изготавливает на 7 деталей больше второго?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 21">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="14">
+          <div class="task-num">22</div>
+          <div class="task-text">Первая труба пропускает на 6 литров воды в минуту меньше, чем вторая. Сколько литров воды в минуту пропускает вторая труба, если резервуар объёмом 112 литров она заполняет на 6 минут быстрее, чем первая труба?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 22">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="12">
+          <div class="task-num">23</div>
+          <div class="task-text">Заказ на изготовление 19 2 деталей первый рабочий выполняет на 4 часа быстрее, чем второй. Сколько деталей за час изготавливает второй рабочий, если известно, что первый за час изготавливает на 4 детали больше?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 23">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="6">
+          <div class="task-num">24</div>
+          <div class="task-text">Первый насос наполняет бак за 11 минут, второй — за 15 минут, а третий — за 1 час 50 минут. За сколько минут наполнят этот бак три насоса, работая одновременно?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 24">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        
+        <article class="card" data-answer="56">
+          <div class="task-num">25</div>
+          <div class="task-text">Катя и Настя, работая вместе, пропалывают грядку за 24 минуты, а одна Настя — за 42 минуты. За сколько минут пропалывает грядку одна Катя?</div>
+          <div class="answer-row">
+            <input type="text" inputmode="decimal" placeholder="Введите только число" aria-label="Ответ к задаче 25">
+            <button class="secondary" onclick="checkOne(this)">Проверить</button>
+          </div>
+          <div class="result"></div>
+          <div class="hint">Формат ответа: только число, без единиц измерения.</div>
+        </article>
+        </div></section>
+  <section class="footer-cta">
+    <h2>Хочешь ещё такие разборы и тренажёры?</h2>
+    <p>В моём телеграм-канале я публикую рабочие листы, подборки задач ЕГЭ, понятные схемы решения и короткие объяснения без лишней воды.</p>
+    <div class="cta-box">Подписывайся: <a href="https://t.me/pickme_math" target="_blank" rel="noopener noreferrer">@pickme_math</a></div>
+    
+  </section>
+</div>
+
+<script>
+function normalize(value) {
+  return value
+    .trim()
+    .replace(/,/g, '.')
+    .replace(/\s+/g, '')
+    .replace(/^\+/, '');
+}
+function nearlyEqual(a, b) {
+  const x = parseFloat(a), y = parseFloat(b);
+  if (Number.isNaN(x) || Number.isNaN(y)) return false;
+  return Math.abs(x - y) < 1e-9;
+}
+function checkCard(card) {
+  const input = card.querySelector('input');
+  const result = card.querySelector('.result');
+  const user = normalize(input.value);
+  const right = normalize(card.dataset.answer);
+  if (!user) {
+    result.textContent = 'Введите ответ.';
+    result.className = 'result bad';
+    return false;
+  }
+  const ok = nearlyEqual(user, right);
+  if (ok) {
+    result.textContent = 'Верно!';
+    result.className = 'result ok';
+  } else {
+    result.textContent = 'Пока неверно. Попробуй ещё раз.';
+    result.className = 'result bad';
+  }
+  return ok;
+}
+function checkOne(btn) {
+  const card = btn.closest('.card');
+  checkCard(card);
+  updateScore();
+}
+function checkAll() {
+  document.querySelectorAll('.card').forEach(checkCard);
+  updateScore();
+}
+function showAnswers() {
+  document.querySelectorAll('.card').forEach(card => {
+    const result = card.querySelector('.result');
+    result.textContent = 'Ответ: ' + card.dataset.answer;
+    result.className = 'result ok';
+  });
+  updateScore();
+}
+function resetAll() {
+  document.querySelectorAll('.card').forEach(card => {
+    card.querySelector('input').value = '';
+    const result = card.querySelector('.result');
+    result.textContent = '';
+    result.className = 'result';
+  });
+  updateScore();
+}
+function updateScore() {
+  const cards = [...document.querySelectorAll('.card')];
+  let ok = 0;
+  cards.forEach(card => {
+    const input = card.querySelector('input');
+    const user = normalize(input.value);
+    const right = normalize(card.dataset.answer);
+    if (user && nearlyEqual(user, right)) ok += 1;
+  });
+  document.getElementById('scoreBox').textContent = `Результат: ${ok} / ${cards.length}`;
+}
+document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateScore));
+</script>
+</body>
+</html>
